@@ -374,7 +374,7 @@ textarea.tx{resize:vertical;min-height:120px}
       </div>
       <div class="video-box">
         <div class="video-bar"><span>Filters / Experiência interativa</span><span>Projeto em execução</span></div>
-        <video aria-label="Demonstração do Filters com CMD e vídeo" autoplay loop muted playsinline controls preload="metadata" poster="assets/filters-poster.jpg" width="786" height="480" src="assets/filters-cortado.webm"></video>
+        <video aria-label="Demonstração do Filters com CMD e vídeo" loop muted playsinline controls preload="metadata" poster="assets/filters-poster.jpg" width="786" height="480" src="assets/filters-cortado.webm"></video>
       </div>
     </div>
     <div class="foot-strip">
@@ -704,13 +704,24 @@ textarea.tx{resize:vertical;min-height:120px}
   });
 
   /* calm toggle */
-  var calmBtn=$('#calm');
-  calmBtn.addEventListener('click',function(){
-    calm=!calm;body.classList.toggle('calm',calm);
+  var calmBtn=$('#calm'), demo=$('video[aria-label="Demonstração do Filters com CMD e vídeo"]');
+  var resumeDemo=!reduce;
+  function syncCalm(){
+    body.classList.toggle('calm',calm);
     calmBtn.setAttribute('aria-pressed',String(calm));
     calmBtn.textContent=calm?'Efeitos pausados':'Pausar efeitos';
-  });
-  if(reduce){body.classList.add('calm');calmBtn.setAttribute('aria-pressed','true');calmBtn.textContent='Efeitos pausados'}
+    if(!demo)return;
+    if(calm){
+      resumeDemo=!demo.paused;
+      demo.pause();
+    }else if(resumeDemo){
+      resumeDemo=false;
+      var playback=demo.play();
+      if(playback && playback.catch)playback.catch(function(){});
+    }
+  }
+  calmBtn.addEventListener('click',function(){calm=!calm;syncCalm()});
+  syncCalm();
 
   /* háptico em toques */
   $$('.btn,.chip,.faq-q,.dock a,.dots button').forEach(function(el){el.addEventListener('pointerdown',function(){buzz(8)})});
